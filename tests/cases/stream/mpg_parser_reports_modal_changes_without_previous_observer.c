@@ -14,16 +14,16 @@ int main(void)
     pendant_output[0] = 0;
     char inches[] = "G20";
     CHECK(gc_execute_block(inches) == Status_OK);
-    realtime_report();
+    report_realtime_status(hal.stream.write_all, &hal.stream.report);
     CHECK(strstr(pendant_output, "[GC:G0 G54 G17 G20 G90") != NULL);
     CHECK(sys.rt_exec_state & EXEC_GCODE_REPORT);
     system_clear_exec_state_flag(EXEC_GCODE_REPORT);
     pendant_output[0] = 0;
-    realtime_report();
-    CHECK(pendant_output[0] == 0 && !(sys.rt_exec_state & EXEC_GCODE_REPORT));
+    report_realtime_status(hal.stream.write_all, &hal.stream.report);
+    CHECK(strstr(pendant_output, "[GC:") == NULL && !(sys.rt_exec_state & EXEC_GCODE_REPORT));
     char metric[] = "G21";
     CHECK(gc_execute_block(metric) == Status_OK);
-    realtime_report();
+    report_realtime_status(hal.stream.write_all, &hal.stream.report);
     CHECK(strstr(pendant_output, "[GC:G0 G54 G17 G21 G90") != NULL);
     return EXIT_SUCCESS;
 }

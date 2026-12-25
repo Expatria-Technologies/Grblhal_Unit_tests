@@ -3,6 +3,7 @@
 static unsigned engaged_reads;
 static bool start_on_switches;
 static float square_trim;
+static const char *square_program = "$H\n";
 static bool reset_during_trim, trim_reset_sent;
 static void square_foreground(sys_state_t state)
 {
@@ -23,6 +24,7 @@ static home_signals_t square_switches(void)
 static void install_square_driver(void)
 {
     install_boot_homing_driver();
+    settings.homing.flags.single_axis_commands = true;
     settings.homing.pulloff = .5f;
     settings.axis[Y_AXIS].dual_axis_offset = square_trim;
     for(unsigned axis = 0; axis < N_AXIS; axis++) settings.axis[axis].steps_per_mm = 80;
@@ -44,7 +46,7 @@ static void check_square_homing(bool engaged)
     prepare_boot_homing_motion();
     boot_during_init = install_square_driver;
     boot_on_realtime = square_foreground;
-    boot_program = "$H\n";
+    boot_program = square_program;
     CHECK(grbl_enter() == 0);
     if(reset_during_trim) {
         CHECK(trim_reset_sent);
