@@ -7,6 +7,11 @@ endif()
 if(NOT MSVC)
   # Read libc prototypes before CORE's powr macro on newer glibc.
   add_compile_options("SHELL:-include math.h")
+  # Newer glibc declares powr, rename the function CORE uses instead of the former macro.
+  file(STRINGS "${CMAKE_CURRENT_SOURCE_DIR}/core/real.h" HOST_POWR_FUNCTION REGEX "^static inline real_t powr")
+  if(HOST_POWR_FUNCTION)
+    add_compile_options("SHELL:-include \"${CMAKE_CURRENT_SOURCE_DIR}/tests/include/powr_compat.h\"")
+  endif()
   file(GLOB_RECURSE CORE_SOURCES CONFIGURE_DEPENDS core/*.c)
   set_source_files_properties(${CORE_SOURCES} PROPERTIES COMPILE_OPTIONS -Wno-error)
 endif()
