@@ -4,8 +4,8 @@
 #include "check.h"
 static can_rx_enqueue_fn can_receive;
 static unsigned tx_calls;
-static canbus_message_t tx_frame;
-static bool tx_extended, tx_ready = true;
+static canbus_message_t tx_frame, tx_log[64];
+static bool tx_log_extended[64], tx_extended, tx_ready = true;
 bool can_start(uint32_t baud, can_rx_enqueue_fn callback)
 {
     CHECK(baud == 125000);
@@ -14,7 +14,9 @@ bool can_start(uint32_t baud, can_rx_enqueue_fn callback)
 }
 bool can_put(canbus_message_t message, bool extended)
 {
-    tx_calls++;
+    CHECK(tx_calls < sizeof(tx_log) / sizeof(tx_log[0]));
+    tx_log[tx_calls] = message;
+    tx_log_extended[tx_calls++] = extended;
     tx_frame = message;
     tx_extended = extended;
     CHECK(tx_frame.len <= 8);

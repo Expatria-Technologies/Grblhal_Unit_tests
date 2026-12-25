@@ -9,12 +9,13 @@ int main(void)
             canbus_message_t frame = {.id = 0x100 + id, .len = 1, .data = {(uint8_t)id}};
             CHECK(canbus_queue_tx(frame, (id % 2) != 0));
         }
+        poll_can();
+        CHECK(tx_calls == (batch + 1) * 7);
         for(unsigned slot = 0; slot < 7; slot++) {
             unsigned id = batch * 7 + slot;
-            poll_can();
-            CHECK(tx_calls == id + 1 && tx_frame.id == 0x100 + id);
-            CHECK(tx_frame.len == 1 && tx_frame.data[0] == id);
-            CHECK(tx_extended == ((id % 2) != 0));
+            CHECK(tx_log[id].id == 0x100 + id);
+            CHECK(tx_log[id].len == 1 && tx_log[id].data[0] == id);
+            CHECK(tx_log_extended[id] == ((id % 2) != 0));
         }
     }
     poll_can();
